@@ -25,7 +25,7 @@ function isRoleAuthorized(role, requestedRole) {
 
 /**
  * Checks if a client's role has the authorization capabilities as the requested role.
- * Checks with req instead of token.
+ * Assumes the req has a role added by the auth middleware to function
  * @param req is an incoming request sent by a client
  * @param {User.role} requestedRole is a role listed in User.role
  * @returns {boolean} true if role has the permissions of the requestedRole. Returns false otherwise or if role is undefined.

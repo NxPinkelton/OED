@@ -45,9 +45,8 @@ const authMiddleware = (req, res, next) => {
 };
 
 /**
- * Middleware that checks the request body for the username and password parameters. If the body contains the username and password parameters, 
- * then next
- * is executed. Otherwise, the server responds with a 400 error.
+ * Middleware that checks the request body for the username and password parameters. If the body contains the username and password parameters,
+ * then next is executed. Otherwise, the server responds with a 400 error.
  */
 function credentialsRequestValidationMiddleware(req, res, next) {
 	const validParams = {
@@ -214,8 +213,7 @@ function obviusUsernameAndPasswordAuthMiddleware(action) {
 				}
 			} catch (error) {
 				if (error.message === 'No data returned from the query.') {
-					res.status(HTTP_CODES.BAD_REQUEST).send(`No user corresponding to the username: ${escapeHtml(req.body.username)} was found. 
-					Please make a request with a valid username.`);
+					res.status(HTTP_CODES.BAD_REQUEST).send(`No user corresponding to the username: ${escapeHtml(req.body.username)} was found. Please make a request with a valid username.`);
 				} else {
 					log.error('Internal Server Error for Obvius request.', error);
 					res.status(HTTP_CODES.INTERNAL_SERVER_ERROR).send('Internal OED Server Error for Obvius request.');
@@ -231,7 +229,6 @@ function obviusUsernameAndPasswordAuthMiddleware(action) {
  * Sets the req field hasValidAuthToken to true or false.
  * Sets the role field as either the role held by user or undefined depending on token validity.
  */
-// TO-DO: Find out what to initialize req.role to
 
 const optionalAuthMiddleware = (req, res, next) => {
 	// Set auth token to false initially.
@@ -244,19 +241,21 @@ const optionalAuthMiddleware = (req, res, next) => {
 		maxLength: TOKEN_MAX_LENGTH
 	};
 
-	// If there is no token, there can be no valid token.
+	// Checks token parameters. If format of parameters is incorrect, req role remains undefined.
 	if (!validate(token, validParams).valid) {
 		next();
+	} else {
+		verifyActiveTokenAndGetUser(token)
+		// if token is verified, add user role to req and set hasValidAuthToken to true
+			.then(async ({ user }) => {
+				req.hasValidAuthToken = true;
+				req.role = user.role;
+				next();
+			})
+			.catch(() => {
+				next();
+			});
 	}
-	verifyActiveTokenAndGetUser(token)
-		.then(async ({ decoded, user }) => {
-			req.hasValidAuthToken = true;
-			req.role = user.role;
-			next();
-		})
-		.catch(() => {
-			next();
-		});
 };
 
 module.exports = {

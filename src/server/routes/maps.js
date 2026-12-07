@@ -172,7 +172,7 @@ router.get('/:map_id', optionalAuthMiddleware, async (req, res) => {
 			}
 		}
 	};
-	if (!validate(req.params, validParams).valid) { // my next stop?
+	if (!validate(req.params, validParams).valid) {
 		res.sendStatus(HTTP_CODES.BAD_REQUEST);
 	} else {
 		const conn = getConnection();
